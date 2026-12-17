@@ -2,14 +2,15 @@ package com.demo.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.demo.common.ApiException;
 import com.demo.member.MemberResponse;
 import com.demo.member.MemberService;
-import com.demo.product.ProductMapper;
 import com.demo.product.ProductResponse;
 import com.demo.product.ProductService;
+import com.demo.product.StockChange;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -26,9 +27,6 @@ class OrderCancelControllerTest {
 
     @Mock
     OrderMapper orderMapper;
-
-    @Mock
-    ProductMapper productMapper;
 
     @Mock
     ProductService productService;
@@ -71,11 +69,34 @@ class OrderCancelControllerTest {
         OrderResponse order = paidOrder(1000);
         when(orderMapper.selectOrder(1L)).thenReturn(order);
         when(memberService.findMember(7L)).thenReturn(owner());
-        when(productMapper.selectProduct(3L)).thenReturn(new ProductResponse());
+        ProductResponse product = new ProductResponse();
+        product.setId(3L);
+        when(productService.findProductsByIds(List.of(3L))).thenReturn(Map.of(3L, product));
+        when(orderService.calculateRefund(order)).thenReturn(26000);
         when(orderService.findOrder(1L)).thenReturn(order);
 
         Map<String, Object> result = controller.cancelOrder(1L, new CancelRequest(7L, "단순 변심"));
 
         assertThat(result.get("refundAmount")).isEqualTo(24000 + 3000 - 1000);
+    }
+
+    @Test
+    void restoresMultipleProductsWithOneBatchLookup() {
+        OrderResponse order = paidOrder(0);
+        order.setItems(List.of(new OrderItem(3L, 2, 12000), new OrderItem(4L, 1, 8000)));
+        ProductResponse first = new ProductResponse();
+        first.setId(3L);
+        ProductResponse second = new ProductResponse();
+        second.setId(4L);
+        when(orderMapper.selectOrder(1L)).thenReturn(order);
+        when(memberService.findMember(7L)).thenReturn(owner());
+        when(productService.findProductsByIds(List.of(3L, 4L)))
+                .thenReturn(Map.of(3L, first, 4L, second));
+        when(orderService.findOrder(1L)).thenReturn(order);
+
+        controller.cancelOrder(1L, new CancelRequest(7L, "단순 변심"));
+
+        verify(productService).findProductsByIds(List.of(3L, 4L));
+        verify(productService).changeStocks(List.of(new StockChange(3L, 2), new StockChange(4L, 1)));
     }
 }
