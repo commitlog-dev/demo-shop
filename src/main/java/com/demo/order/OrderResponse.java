@@ -11,7 +11,7 @@ public class OrderResponse {
     private String status;
     private int totalPrice;
     private int couponAmount;
-    private String phone;
+    private String phoneNumber;
     private LocalDateTime createdAt;
     private List<OrderItem> items = new ArrayList<>();
 
@@ -55,12 +55,12 @@ public class OrderResponse {
         this.couponAmount = couponAmount;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getPhoneNumber() {
+        return phoneNumber;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 
     public LocalDateTime getCreatedAt() {
