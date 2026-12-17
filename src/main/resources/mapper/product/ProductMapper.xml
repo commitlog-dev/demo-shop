@@ -13,4 +13,26 @@
         FROM product
         WHERE id = #{id}
     </select>
+
+    <select id="selectProductsByIds" resultType="com.demo.product.ProductResponse">
+        SELECT id, name, price, stock
+        FROM product
+        WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <update id="updateStocks">
+        UPDATE product
+        SET stock = stock + CASE id
+        <foreach collection="list" item="change">
+            WHEN #{change.productId} THEN #{change.quantity}
+        </foreach>
+        ELSE 0 END
+        WHERE id IN
+        <foreach collection="list" item="change" open="(" separator="," close=")">
+            #{change.productId}
+        </foreach>
+    </update>
 </mapper>

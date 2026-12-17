@@ -9,4 +9,8 @@ public interface ProductMapper {
     List<ProductResponse> selectAllProducts();
 
     ProductResponse selectProduct(Long id);
+
+    List<ProductResponse> selectProductsByIds(List<Long> ids);
+
+    void updateStocks(List<StockChange> changes);
 }
