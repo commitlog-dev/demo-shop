@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    password: ${DB_PASSWORD}
+
+jwt:
+  secret: demo-shop-local-secret-NOT-REAL-0001

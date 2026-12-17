@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.member.MemberMapper">
+
+    <insert id="insertMember" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO member (login_id, password_hash, name, phone)
+        VALUES (#{loginId}, #{passwordHash}, #{name}, #{phone})
+    </insert>
+
+    <select id="selectMemberByLoginId" resultType="com.demo.member.Member">
+        SELECT id, login_id, password_hash, name, phone
+        FROM member
+        WHERE login_id = #{loginId}
+    </select>
+
+    <select id="selectMember" resultType="com.demo.member.MemberResponse">
+        SELECT id, login_id, name, phone
+        FROM member
+        WHERE id = #{id}
+    </select>
+</mapper>
