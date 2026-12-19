@@ -69,6 +69,13 @@ public class OrderService {
         return orderMapper.selectOrdersByMember(request.memberId());
     }
 
+    public List<OrderResponse> findCancelableOrders(Long memberId, String sort) {
+        if (!"latest".equals(sort) && !"oldest".equals(sort)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "지원하지 않는 정렬입니다.");
+        }
+        return orderMapper.selectOrders(memberId, sort);
+    }
+
     /** 취소할 때 돌려줄 금액. 쿠폰으로 할인받은 금액은 돌려주지 않는다. */
     public int calculateRefund(OrderResponse order) {
         int itemTotal = 0;

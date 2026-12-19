@@ -61,6 +61,10 @@
         FROM orders o
         LEFT JOIN order_item i ON i.order_id = o.id
         WHERE o.member_id = #{memberId} AND o.status = 'PAID'
-        ORDER BY ${sort}
+        ORDER BY
+        <choose>
+            <when test="sort == 'oldest'">o.id ASC</when>
+            <otherwise>o.id DESC</otherwise>
+        </choose>
     </select>
 </mapper>

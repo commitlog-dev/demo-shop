@@ -2,6 +2,7 @@ package com.demo.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.demo.common.ApiException;
@@ -53,5 +54,19 @@ class OrderServiceTest {
         OrderRequest request = new OrderRequest(1L, null, 0, List.of(new OrderItem(9L, 1, 0)));
 
         assertThatThrownBy(() -> orderService.createOrder(request)).isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void findCancelableOrdersRejectsUnknownSort() {
+        assertThatThrownBy(() -> orderService.findCancelableOrders(7L, "o.id; DROP TABLE orders"))
+                .isInstanceOf(ApiException.class);
+        verifyNoInteractions(orderMapper);
+    }
+
+    @Test
+    void findCancelableOrdersPassesAllowedSort() {
+        when(orderMapper.selectOrders(7L, "oldest")).thenReturn(List.of());
+
+        assertThat(orderService.findCancelableOrders(7L, "oldest")).isEmpty();
     }
 }

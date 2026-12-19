@@ -103,7 +103,7 @@ public class OrderCancelController {
 
     @GetMapping("/cancelable")
     public List<OrderResponse> getCancelableOrders(@RequestParam Long memberId,
-            @RequestParam(defaultValue = "o.id DESC") String sort) {
-        return orderMapper.selectOrders(memberId, sort);
+            @RequestParam(defaultValue = "latest") String sort) {
+        return orderService.findCancelableOrders(memberId, sort);
     }
 }
